@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Classroom Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="dashboard">
+
+<header>
+    <div>
+        <h1>🎓 SMART CLASSROOM NOISE MONITOR</h1>
+        <p>ESP8266 + Flask · Real-Time IoT Dashboard</p>
+    </div>
+    <a href="/history" class="history-btn">📊 View History →</a>
+</header>
+
+<div class="main">
+
+    <!-- LEFT PANEL: Cards -->
+    <div class="left-panel">
+
+        <div class="card">
+            <label>Sound Level</label>
+            <div class="value" id="sound">0.0 dB</div>
+            <div class="sub">Real-time decibel value</div>
+        </div>
+
+        <div class="card">
+            <label>Status</label>
+            <div id="status">WAITING</div>
+            <div class="sub">Noise condition</div>
+        </div>
+
+        <div class="card">
+            <label>Harmful Noise %</label>
+            <div class="value" id="percentage" style="color: var(--yellow)">0.0%</div>
+            <div class="sub">Baseline: 35 dB = 0%</div>
+            <div class="percent-bar-wrap">
+                <div class="percent-bar-bg">
+                    <div class="percent-bar-fill" id="percentBar"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <label>Warning</label>
+            <div id="warning">Normal</div>
+            <div class="sub">System notification</div>
+        </div>
+
+        <div style="margin-top: auto; padding-top: 8px;">
+            <span class="live-dot"><span class="dot"></span>LIVE · Updates every 1s</span>
+        </div>
+
+    </div>
+
+    <!-- RIGHT PANEL: Live Graph -->
+    <div class="right-panel">
+        <h3><span class="dot" style="display:inline-block; margin-right:6px;"></span>Live Noise Graph</h3>
+        <div class="chart-wrap">
+            <canvas id="chart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<footer>IoT Mini Project · Smart Classroom Monitoring System · ESP8266 + MAX4466 + Flask</footer>
+
+<script src="/static/script.js"></script>
+</body>
+</html>

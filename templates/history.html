@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Noise History · Smart Classroom</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <header>
+        <div>
+            <h1>📊 NOISE HISTORY</h1>
+            <p>Hourly & Daily Analysis · Smart Classroom Monitor</p>
+        </div>
+        <a href="/" class="back-btn">← Live Dashboard</a>
+    </header>
+
+    <div class="content">
+
+        <!-- HOURLY SECTION -->
+        <div>
+            <div class="section-label">Hourly History · Last 48 Hours</div>
+            <div class="history-row">
+
+                <div class="graph-side">
+                    <div
+                        style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-shrink:0;">
+                        <h3 style="margin-bottom:0;">AVG dB PER HOUR</h3>
+                        <span
+                            style="font-size:10px; font-family:'Space Mono',monospace; color:#38bdf8; background:rgba(56,189,248,0.1); padding:2px 8px; border-radius:4px;">Avg
+                            dB</span>
+                    </div>
+                    <div class="graph-scroll-wrap">
+                        <div class="graph-inner">
+                            <canvas id="hourlyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-side">
+                    <h3>HOURLY LOG</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Hour</th>
+                                    <th>Avg dB</th>
+                                    <th>Max dB</th>
+                                    <th>Count</th>
+                                </tr>
+                            </thead>
+                            <tbody id="hourlyBody">
+                                <tr>
+                                    <td colspan="4" style="color: var(--subtext); text-align:center;">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- DAILY SECTION -->
+        <div>
+            <div class="section-label">Daily History · Last 30 Days</div>
+            <div class="history-row">
+
+                <div class="graph-side">
+                    <div
+                        style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-shrink:0;">
+                        <h3 style="margin-bottom:0;">AVG dB PER DAY</h3>
+                        <span
+                            style="font-size:10px; font-family:'Space Mono',monospace; color:#22c55e; background:rgba(34,197,94,0.1); padding:2px 8px; border-radius:4px;">Avg
+                            dB</span>
+                    </div>
+                    <div class="graph-scroll-wrap">
+                        <div class="graph-inner" id="dailyGraphInner">
+                            <canvas id="dailyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-side">
+                    <h3>DAILY LOG</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Avg dB</th>
+                                    <th>Max dB</th>
+                                    <th>Count</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dailyBody">
+                                <tr>
+                                    <td colspan="4" style="color: var(--subtext); text-align:center;">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <footer>IoT Mini Project · Smart Classroom Monitoring System · ESP8266 + MAX4466 + Flask</footer>
+
+    <script>
+        // -------------------------
+        // HOURLY CHART
+        // -------------------------
+        let allHours = [];
+        for (let h = 0; h < 24; h++) {
+            allHours.push(h.toString().padStart(2, '0') + ':00');
+        }
+
+        const hourlyChart = new Chart(document.getElementById('hourlyChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: allHours,
+                datasets: [{
+                    label: 'Avg dB',
+                    data: new Array(24).fill(0),
+                    backgroundColor: 'rgba(56,189,248,0.4)',
+                    borderColor: '#38bdf8',
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } }, // ← label deleted since it's redundant with the title
+                scales: {
+                    x: { ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+                    y: { beginAtZero: true, suggestedMax: 100, ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } }
+                }
+            }
+        });
+
+        // -------------------------
+        // DAILY CHART
+        // -------------------------
+        const dailyChart = new Chart(document.getElementById('dailyChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Avg dB',
+                    data: [],
+                    backgroundColor: 'rgba(34,197,94,0.4)',
+                    borderColor: '#22c55e',
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } }, // ← label deleted since it's redundant with the title
+                scales: {
+                    x: { ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+                    y: { beginAtZero: true, suggestedMax: 100, ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } }
+                }
+            }
+        });
+
+        // -------------------------
+        // BADGE HELPER
+        // -------------------------
+        function getAvgBadge(avg) {
+            if (avg < 45) return `<span class="badge badge-quiet">QUIET</span>`;
+            if (avg < 70) return `<span class="badge badge-moderate">MODERATE</span>`;
+            return `<span class="badge badge-noisy">NOISY</span>`;
+        }
+
+        // -------------------------
+        // LOAD HOURLY
+        // -------------------------
+        function loadHourly() {
+            fetch('/history/hourly')
+                .then(res => res.json())
+                .then(data => {
+                    let body = document.getElementById('hourlyBody');
+                    body.innerHTML = '';
+
+                    // Find all unique dates in data
+                    let dateSet = new Set();
+                    data.forEach(row => {
+                        let date = row.time.split(' ')[0];
+                        dateSet.add(date);
+                    });
+
+                    // Sort dates oldest to newest
+                    let dates = Array.from(dateSet).sort();
+
+                    // If no data, show today
+                    if (dates.length === 0) {
+                        dates = [new Date().toISOString().split('T')[0]];
+                    }
+
+                    // Build all labels — 24 hours for each day
+                    let allLabels = [];
+                    let allValues = [];
+
+                    // Map data
+                    let dataMap = {};
+                    data.forEach(row => { dataMap[row.time] = row.avg_db; });
+
+                    dates.forEach(date => {
+                        for (let h = 0; h < 24; h++) {
+                            let hourStr = date + ' ' + h.toString().padStart(2, '0') + ':00';
+                            allLabels.push(h === 0 ? date + '\n00:00' : h.toString().padStart(2, '0') + ':00');
+                            allValues.push(dataMap[hourStr] || 0);
+                        }
+                    });
+
+                    // Table rows
+                    data.forEach(row => {
+                        body.innerHTML += `<tr>
+                    <td>${row.time}</td>
+                    <td>${row.avg_db} dB</td>
+                    <td>${row.max_db} dB</td>
+                    <td>${row.count}</td>
+                </tr>`;
+                    });
+
+                    if (data.length === 0) {
+                        body.innerHTML = '<tr><td colspan="4" style="color:#64748b;text-align:center;">No data yet</td></tr>';
+                    }
+
+                    // Width = 24 bars per day * number of days * 40px per bar
+                    let minWidth = Math.max(700, dates.length * 24 * 40);
+                    document.getElementById('hourlyChart').parentElement.style.minWidth = minWidth + 'px';
+
+                    hourlyChart.data.labels = allLabels;
+                    hourlyChart.data.datasets[0].data = allValues;
+                    hourlyChart.update();
+
+                    // Auto scroll to right (latest data)
+                    let scrollWrap = document.querySelector('.graph-scroll-wrap');
+                    if (scrollWrap) scrollWrap.scrollLeft = scrollWrap.scrollWidth;
+                });
+        }
+
+        // -------------------------
+        // LOAD DAILY
+        // -------------------------
+        function loadDaily() {
+            fetch('/history/daily')
+                .then(res => res.json())
+                .then(data => {
+                    let body = document.getElementById('dailyBody');
+                    body.innerHTML = '';
+
+                    // Generate last 7 days fixed labels
+                    let last7Days = [];
+                    for (let d = 6; d >= 0; d--) {
+                        let date = new Date();
+                        date.setDate(date.getDate() - d);
+                        last7Days.push(date.toISOString().split('T')[0]);
+                    }
+
+                    // Map data to days
+                    let dataMap = {};
+                    data.forEach(row => { dataMap[row.date] = row; });
+
+                    // Fill values for all 7 days
+                    let values = last7Days.map(day => dataMap[day] ? dataMap[day].avg_db : 0);
+
+                    // Table rows
+                    last7Days.forEach(day => {
+                        if (dataMap[day]) {
+                            let row = dataMap[day];
+                            body.innerHTML += `<tr>
+                        <td>${row.date}</td>
+                        <td>${row.avg_db} dB</td>
+                        <td>${row.max_db} dB</td>
+                        <td>${row.count}</td>
+                    </tr>`;
+                        } else {
+                            body.innerHTML += `<tr>
+                        <td>${day}</td>
+                        <td style="color:#4a5568">—</td>
+                        <td style="color:#4a5568">—</td>
+                        <td style="color:#4a5568">0</td>
+                    </tr>`;
+                        }
+                    });
+
+                    // Fixed width for 7 bars
+                    document.getElementById('dailyGraphInner').style.minWidth = '500px';
+
+                    dailyChart.data.labels = last7Days;
+                    dailyChart.data.datasets[0].data = values;
+                    dailyChart.update();
+                });
+        }
+
+        loadHourly();
+        loadDaily();
+        setInterval(loadHourly, 60000);
+        setInterval(loadDaily, 60000);
+    </script>
+
+</body>
+
+</html>
